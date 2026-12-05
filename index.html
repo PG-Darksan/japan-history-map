@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>発祥の地・歴史事件マップ — 近場の「日本初」と生麦事件など歴史の現場を地図で探索 | Rekishi &amp; Hassho Atlas</title>
+  <meta
+    name="description"
+    content="現在地（GPS）や駅名・地名から、近場にある「物事の発祥の地」（鉄道・ビール・アイスクリーム・ガス灯・ラーメン・カラオケ等）や「生麦事件」「桜田門外の変」「本能寺の変」「池田屋事件」など日本の歴史的事件・史跡を地図で探索できる無料Webアプリ。Wikipedia周辺史跡のリアルタイム検索にも対応。"
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="発祥の地・歴史事件マップ — 近場の「日本初」と歴史の現場を地図で探索" />
+  <meta
+    property="og:description"
+    content="生麦事件・桜田門外の変・本能寺の変などの歴史的事件と、ビール・鉄道・アイス・ラーメン・カラオケなど物事の発祥の地を現在地や地図から距離順で探索。"
+  />
+  <meta property="og:url" content="https://pg-darksan.github.io/japan-history-map/" />
+  <meta property="og:locale" content="ja_JP" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="canonical" href="https://pg-darksan.github.io/japan-history-map/" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Leaflet & MarkerCluster -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+    crossorigin=""
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+    crossorigin=""
+  />
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "発祥の地・歴史事件マップ",
+    "alternateName": "Rekishi & Hassho Atlas",
+    "url": "https://pg-darksan.github.io/japan-history-map/",
+    "applicationCategory": "TravelApplication",
+    "operatingSystem": "All",
+    "inLanguage": "ja",
+    "description": "日本全国の物事の発祥の地と生麦事件・桜田門外の変・本能寺の変などの歴史的事件の現場を、現在地・地名・地図から距離順で探索できるインタラクティブ歴史マップ。"
+  }
+  </script>
+</head>
+<body>
+  <!-- ======================================================================
+       HEADER NAVIGATION
+       ====================================================================== -->
+  <header class="site-header" id="site-header">
+    <div class="header-left">
+      <a href="./" class="brand" aria-label="発祥の地・歴史事件マップ トップ">
+        <img src="./favicon.svg" alt="" class="brand-icon" width="34" height="34" />
+        <div class="brand-titles">
+          <h1 class="brand-title">発祥の地・歴史事件マップ</h1>
+          <span class="brand-sub">Rekishi &amp; Hassho Atlas</span>
+        </div>
+      </a>
+
+      <div class="header-stat-pill" id="header-stat-pill" aria-live="polite">
+        <span>表示中</span>
+        <strong id="header-visible-count">0</strong>
+        <span>/</span>
+        <span id="header-total-count">0</span>
+        <span>件</span>
+      </div>
+
+      <nav class="header-nav" aria-label="ページ内ナビゲーション">
+        <a href="#map-section" class="header-nav-link">地図で探す</a>
+        <a href="#courses-section" class="header-nav-link">街歩きコース</a>
+        <a href="#timeline-section" class="header-nav-link">時代年表</a>
+        <a href="#stampbook-section" class="header-nav-link">探訪スタンプ帳</a>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <a href="#stampbook-section" class="stamp-pill-btn" id="header-stamp-link" title="探訪スタンプ帳を見る">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        <span class="stamp-pill-text">踏破</span>
+        <span class="mono" id="header-visited-count">0</span>
+      </a>
+
+      <div class="header-visitor-pill" title="累計来客数（リアルタイム集計）">
+        <span class="vc-dot" id="header-vc-dot" aria-hidden="true"></span>
+        <span>来客</span>
+        <span class="header-visitor-count" id="header-visitor-count">-----</span>
+      </div>
+
+      <button type="button" class="btn-icon" id="locate-me-header-btn" title="現在地から近場の歴史スポットを探す" aria-label="現在地から近場の歴史スポットを探す">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+          <circle cx="12" cy="12" r="8" stroke-opacity="0.45"/>
+        </svg>
+      </button>
+
+      <button type="button" class="btn-icon" id="theme-toggle-btn" title="ライト／ダークテーマ切替" aria-label="ライト／ダークテーマ切替">
+        <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Map / List Switcher -->
+  <div class="mobile-view-bar" id="mobile-view-bar" role="tablist" aria-label="表示モード切替">
+    <button type="button" class="mobile-view-tab is-active" id="mobile-tab-map" role="tab" aria-selected="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+        <line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
+      </svg>
+      地図で見る
+    </button>
+    <button type="button" class="mobile-view-tab" id="mobile-tab-list" role="tab" aria-selected="false">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+      一覧で見る (<span class="mono" id="mobile-list-count">0</span>)
+    </button>
+  </div>
+
+  <main>
+    <!-- ====================================================================
+         MAIN SPLIT EXPLORER: SIDEBAR + INTERACTIVE MAP
+         ==================================================================== -->
+    <section class="explorer-section" id="map-section" data-mobile-view="map" aria-label="近場の歴史事件・発祥の地 地図探索">
+      <!-- Left Sidebar -->
+      <aside class="sidebar" aria-label="検索・絞り込み・スポット一覧">
+        <!-- Nearby Location Discovery Controls -->
+        <div class="nearby-panel">
+          <div class="nearby-top-row">
+            <button type="button" class="btn btn-primary nearby-gps-btn" id="locate-me-sidebar-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+              </svg>
+              現在地から
+            </button>
+
+            <form class="place-search-form" id="place-search-form" role="search">
+              <label for="place-search-input" class="sr-only">地名や駅名から近場を探す</label>
+              <input
+                type="text"
+                id="place-search-input"
+                class="place-search-input"
+                placeholder="地名・駅名で探す（例：生麦、鎌倉、京都）"
+                autocomplete="off"
+              />
+              <button type="submit" class="place-search-submit" title="この地名の近場を探す" aria-label="この地名の近場を探す">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </button>
+            </form>
+          </div>
+
+          <!-- Active Reference Point & Radius Controls -->
+          <div class="nearby-active-bar" id="nearby-active-bar" hidden>
+            <div class="nearby-active-head">
+              <span class="nearby-ref-label">
+                <span class="nearby-ref-dot" aria-hidden="true"></span>
+                <span>基準点：<span id="nearby-ref-label">現在地</span></span>
+              </span>
+              <button type="button" class="nearby-clear-btn" id="nearby-clear-btn">解除 ×</button>
+            </div>
+            <div class="radius-pills" role="group" aria-label="検索半径">
+              <span style="font-size:11px; color:var(--ink-muted); margin-right:2px;">範囲:</span>
+              <button type="button" class="radius-pill" data-radius="2">2km</button>
+              <button type="button" class="radius-pill" data-radius="5">5km</button>
+              <button type="button" class="radius-pill is-active" data-radius="15">15km</button>
+              <button type="button" class="radius-pill" data-radius="50">50km</button>
+              <button type="button" class="radius-pill" data-radius="all">全国</button>
+            </div>
+          </div>
+
+          <!-- Pin Drop + Live Wikipedia Radar -->
+          <div class="nearby-tools-row">
+            <button type="button" class="btn btn-sm pin-mode-btn" id="sidebar-pin-mode-btn" title="地図上をクリックして基準点を置く">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+              </svg>
+              地図で指定
+            </button>
+            <button type="button" class="btn btn-sm btn-tokiwa wiki-radar-btn" id="wiki-radar-btn" title="現在の地図中心・基準点から半径10km以内のWikipedia史跡記事をリアルタイム取得">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+              <span>この周辺のWikipedia史跡も探す</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Keyword + Type + Category + Era Filters -->
+        <div class="filter-block">
+          <div class="search-box">
+            <svg class="search-box-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <label for="spot-search-input" class="sr-only">キーワードで歴史事件・発祥の地を絞り込み</label>
+            <input
+              type="text"
+              id="spot-search-input"
+              class="search-input"
+              placeholder="キーワード検索（生麦事件、ビール、龍馬、鉄道…）"
+              autocomplete="off"
+            />
+            <button type="button" class="search-clear-btn" id="search-clear-btn" aria-label="検索語をクリア" hidden>×</button>
+          </div>
+
+          <div class="type-tabs" role="group" aria-label="種別フィルター">
+            <button type="button" class="type-tab is-active" data-type="all">すべて</button>
+            <button type="button" class="type-tab" data-type="event">歴史的事件</button>
+            <button type="button" class="type-tab" data-type="origin">発祥の地</button>
+          </div>
+
+          <div class="category-chips" role="group" aria-label="ジャンルフィルター">
+            <button type="button" class="cat-chip is-active" data-cat="all">全ジャンル</button>
+            <button type="button" class="cat-chip" data-cat="bakumatsu">幕末・政治</button>
+            <button type="button" class="cat-chip" data-cat="incident">事件・戦乱</button>
+            <button type="button" class="cat-chip" data-cat="food">食・グルメ</button>
+            <button type="button" class="cat-chip" data-cat="infra">交通・インフラ</button>
+            <button type="button" class="cat-chip" data-cat="culture">文化・メディア</button>
+            <button type="button" class="cat-chip" data-cat="sports">スポーツ</button>
+            <button type="button" class="cat-chip" data-cat="industry">産業・暮らし</button>
+          </div>
+
+          <div class="filter-select-row">
+            <select id="era-select" class="filter-select" aria-label="時代で絞り込み">
+              <option value="all">すべての時代</option>
+              <option value="ancient">古代〜室町（〜1466）</option>
+              <option value="sengoku">戦国・安土桃山（1467〜1602）</option>
+              <option value="edo">江戸時代（1603〜1852）</option>
+              <option value="bakumatsu">幕末（1853〜1868）</option>
+              <option value="meiji">明治時代（1868〜1912）</option>
+              <option value="modern">大正・昭和〜（1912〜）</option>
+            </select>
+
+            <select id="sort-select" class="filter-select" aria-label="並び替え">
+              <option value="featured">注目・定番順</option>
+              <option value="nearest">現在地・基準点から近い順</option>
+              <option value="oldest">時代が古い順</option>
+              <option value="newest">時代が新しい順</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="list-meta-row">
+          <span>
+            該当 <strong id="list-visible-count">0</strong> 件（事件 <span id="list-event-count">0</span> / 発祥 <span id="list-origin-count">0</span>）
+          </span>
+          <button type="button" class="reset-filters-link" id="reset-filters-btn" hidden>
+            条件をリセット
+          </button>
+        </div>
+
+        <!-- Spot Cards List -->
+        <div class="spot-list" id="spot-list" role="list" aria-label="歴史的事件・発祥の地スポット一覧"></div>
+
+        <!-- Subtle Sponsor Strip in Sidebar Footer -->
+        <a
+          href="https://hisator-notebook.com/"
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          class="sidebar-ad-strip"
+          id="ad-sidebar-cta"
+          aria-label="PR：HisatorNotebook 公式サイト"
+        >
+          <img src="./assets/hisator-logo.png" alt="HisatorNotebook" class="sidebar-ad-icon" width="32" height="32" loading="lazy" />
+          <div class="sidebar-ad-text">
+            <div>
+              <span class="sidebar-ad-label">PR</span>
+              <span class="sidebar-ad-title">HisatorNotebook</span>
+            </div>
+            <div class="sidebar-ad-sub">史跡マップ・歴史ノート・PDF資料・動画を1アプリで</div>
+          </div>
+          <span class="sidebar-ad-arrow" aria-hidden="true">↗</span>
+        </a>
+      </aside>
+
+      <!-- Right Stage: Leaflet Map + Floating Overlays + Slide-Over Detail Sheet -->
+      <div class="map-stage">
+        <div id="history-map" role="application" aria-label="日本の発祥の地・歴史的事件インタラクティブ地図"></div>
+
+        <!-- Floating Area Quick-Jump Pills -->
+        <div class="map-area-bar" id="map-area-bar" aria-label="エリア別クイック移動"></div>
+
+        <!-- Floating Map Tools -->
+        <div class="map-tools-stack">
+          <button type="button" class="map-tool-btn" id="map-tile-toggle-btn" title="地図の背景を切替（淡色地図・標準地図・航空写真）">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+            </svg>
+            <span>淡色地図（標準地図へ）</span>
+          </button>
+          <button type="button" class="map-tool-btn pin-mode-btn" id="map-pin-mode-btn" title="地図をクリックして近場の基準点を設定">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span>基準点を地図で指定</span>
+          </button>
+          <button type="button" class="map-tool-btn" id="map-wiki-radar-btn" title="表示中の地図周辺からWikipediaの史跡・発祥の地を追加検索">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            <span>周辺Wikipedia史跡</span>
+          </button>
+          <button type="button" class="map-tool-btn" id="map-fit-japan-btn" title="日本全国を表示">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+              <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+            </svg>
+            <span>全国表示</span>
+          </button>
+        </div>
+
+        <!-- Legend -->
+        <div class="map-legend" aria-label="地図ピンの凡例">
+          <span class="legend-item"><span class="legend-dot is-event"></span>史：歴史的事件</span>
+          <span class="legend-item"><span class="legend-dot is-origin"></span>発：発祥の地</span>
+          <span class="legend-item"><span class="legend-dot is-wiki"></span>W：Wikipedia周辺発見</span>
+        </div>
+
+        <!-- Active Course Banner -->
+        <div class="active-course-banner" id="active-course-banner" hidden>
+          <span id="active-course-text">コース表示中</span>
+          <button type="button" class="active-course-close" id="active-course-close">ルートを閉じる</button>
+        </div>
+
+        <!-- Slide-Over Detail Sheet -->
+        <aside class="detail-sheet" id="detail-sheet" aria-label="スポット詳細解説">
+          <div id="detail-sheet-content" style="display:flex; flex-direction:column; height:100%;"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SPONSOR BANNER 1: HisatorNotebook (PR)
+         ==================================================================== -->
+    <aside class="sponsor-section" id="sponsor-mid" aria-label="スポンサー広告：HisatorNotebook">
+      <div class="container">
+        <div class="sponsor-banner">
+          <div class="sponsor-logo-wrap">
+            <img
+              class="sponsor-logo"
+              src="./assets/hisator-logo.png"
+              width="68"
+              height="68"
+              alt="HisatorNotebook 公式アイコン"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="sponsor-pr-badge">PR · 広告</span>
+          </div>
+
+          <div>
+            <p class="sponsor-eyebrow">ALL-IN-ONE AI WORKSPACE · Windows / Android</p>
+            <h2 class="sponsor-title">
+              史跡めぐりの計画・歴史年表・現地写真やPDF資料を、マインドマップとAIで1つに整理。
+            </h2>
+            <p class="sponsor-desc">
+              <strong>HisatorNotebook</strong> は、階層マインドマップ・自由ノート・PDF直接ペン書き込み・Office / Markdown編集・広告なしの集中動画プレイヤー・3大AI（ChatGPT / Gemini / Claude）＆3大 AI CLI 連携を1つに統合したオールインワン・ワークスペース。生麦事件や幕末史の相関図づくり、街歩きルート計画、歴史学習ノートにも最適です。
+            </p>
+            <ul class="sponsor-features">
+              <li>階層マインドマップ ＆ 全体ミニマップ</li>
+              <li>PDF 直接ペン書込 / Markdown ノート</li>
+              <li>2分割・4画面分割ワークスペース</li>
+              <li>広告なし集中動画プレイヤー</li>
+              <li>3大AI ＆ 3大 AI CLI 連携</li>
+            </ul>
+          </div>
+
+          <div class="sponsor-cta">
+            <a
+              class="btn btn-primary"
+              id="ad-mid-cta"
+              href="https://hisator-notebook.com/"
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+            >
+              HisatorNotebook 公式サイトを見る ↗
+            </a>
+            <span class="sponsor-platform-note">Windows 10/11 · Android 8.0+ · 30言語対応</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         CURATED WALKING COURSES SECTION
+         ==================================================================== -->
+    <section class="content-section" id="courses-section" aria-labelledby="courses-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">CURATED WALKING ROUTES</p>
+            <h2 class="section-title" id="courses-heading">おすすめ歴史散歩・発祥めぐりコース</h2>
+            <p class="section-desc">
+              生麦事件から横浜の文明開化発祥スポットを巡るコースや、京都・東京・関西・九州の歴史の現場を繋ぐテーマ別ルートを地図上にワンクリックで描画できます。
+            </p>
+          </div>
+        </div>
+        <div class="courses-grid" id="courses-grid"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         INTERACTIVE CHRONOLOGICAL TIMELINE SECTION
+         ==================================================================== -->
+    <section class="content-section" id="timeline-section" aria-labelledby="timeline-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">CHRONOLOGICAL INDEX</p>
+            <h2 class="section-title" id="timeline-heading">時代別に見る「歴史的事件」と「発祥の地」年表</h2>
+            <p class="section-desc">
+              古代・戦国・江戸・幕末・明治・昭和と時代を切り替えて、事件の現場と新しい文化・技術の発祥を時系列で一覧できます。項目をクリックすると地図へジャンプします。
+            </p>
+          </div>
+        </div>
+
+        <div class="timeline-tabs" id="timeline-tabs" role="tablist" aria-label="時代別タブ"></div>
+        <div class="timeline-list" id="timeline-list"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         STAMPBOOK SECTION
+         ==================================================================== -->
+    <section class="content-section" id="stampbook-section" aria-labelledby="stampbook-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">EXPLORER STAMPBOOK</p>
+            <h2 class="section-title" id="stampbook-heading">歴史探訪スタンプ帳（踏破記録）</h2>
+            <p class="section-desc">
+              実際に訪れた現場や発祥の地にスタンプを押して記録できます。記録はこのブラウザに自動保存されます。
+            </p>
+          </div>
+          <button type="button" class="btn btn-sm" id="reset-stamps-btn">スタンプをリセット</button>
+        </div>
+
+        <div class="stampbook-grid">
+          <div class="stampbook-summary">
+            <div class="rank-box">
+              <div class="rank-hanko" id="stamp-rank-seal">初</div>
+              <div>
+                <div class="rank-label">現在の探訪ランク</div>
+                <div class="rank-title" id="stamp-rank-title">歴史見習い</div>
+              </div>
+            </div>
+
+            <div class="progress-row">
+              <div class="progress-head">
+                <span>全体踏破率</span>
+                <strong class="mono" id="stamp-total-text">0 / 0</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="stamp-total-bar"></div>
+              </div>
+            </div>
+
+            <div class="progress-row">
+              <div class="progress-head">
+                <span>歴史的事件・現場</span>
+                <strong class="mono" id="stamp-event-text">0 / 0</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="stamp-event-bar"></div>
+              </div>
+            </div>
+
+            <div class="progress-row">
+              <div class="progress-head">
+                <span>物事の発祥の地</span>
+                <strong class="mono" id="stamp-origin-text">0 / 0</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill is-ai" id="stamp-origin-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stampbook-list" id="stampbook-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         FOOTER SPONSOR STRIP: HisatorNotebook (PR)
+         ==================================================================== -->
+    <aside class="footer-sponsor-strip" aria-label="スポンサー案内：HisatorNotebook">
+      <div class="container">
+        <div class="footer-sponsor-inner">
+          <div class="footer-sponsor-left">
+            <img src="./assets/hisator-logo.png" alt="HisatorNotebook" width="44" height="44" style="border-radius:10px; flex-shrink:0;" loading="lazy" />
+            <div>
+              <span class="sponsor-pr-badge" style="margin-bottom:3px;">PR · スポンサー</span>
+              <strong>HisatorNotebook — マップもノートも動画も、思考を1つの画面に。</strong>
+              <p>Windows / Android 対応。マインドマップ・PDF書き込み・4画面分割・AI連携で、歴史調査から旅の記録まで軽快に整理。</p>
+            </div>
+          </div>
+          <a
+            href="https://hisator-notebook.com/"
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+            class="btn btn-primary"
+            id="ad-footer-cta"
+          >
+            hisator-notebook.com を開く ↗
+          </a>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ======================================================================
+       SITE FOOTER WITH LIVE VISITOR COUNTER
+       ====================================================================== -->
+  <footer class="site-footer" id="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="./" class="brand" aria-label="発祥の地・歴史事件マップ トップへ戻る">
+            <img src="./favicon.svg" alt="" class="brand-icon" width="32" height="32" />
+            <div class="brand-titles">
+              <span class="brand-title">発祥の地・歴史事件マップ</span>
+              <span class="brand-sub">Rekishi &amp; Hassho Atlas</span>
+            </div>
+          </a>
+          <p class="footer-brand-desc">
+            現在地（GPS）や駅名・地名から、近場にある「物事の発祥の地」や「生麦事件」「桜田門外の変」「本能寺の変」などの歴史的事件の現場を探せる無料インタラクティブ歴史マップです。
+          </p>
+          <p class="footer-disclaimer">
+            ※ 掲載している年代・所在地・由来には諸説ある場合や、現地が再開発・私有地となっている場合があります。訪問時は現地の案内表示や周辺環境にご配慮ください。地図データ：国土地理院 / OpenStreetMap、周辺史跡検索：日本語版 Wikipedia API。
+          </p>
+        </div>
+
+        <!-- Live Visitor Counter Card -->
+        <section class="visitor-counter-card" id="visitor-counter-panel" aria-label="来客数カウンター">
+          <div class="vc-header">
+            <h2 class="vc-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              来客数カウンター
+            </h2>
+            <span class="vc-status">
+              <span class="vc-dot" id="vc-status-dot" aria-hidden="true"></span>
+              <span id="vc-status-text">集計中…</span>
+            </span>
+          </div>
+
+          <div class="vc-metrics">
+            <div class="vc-metric-box">
+              <span class="vc-metric-label">累計来客数</span>
+              <span class="vc-metric-val is-accent" id="footer-visitor-total">------</span>
+            </div>
+            <div class="vc-metric-box">
+              <span class="vc-metric-label">本日の来客数 (JST)</span>
+              <span class="vc-metric-val" id="footer-visitor-today">--</span>
+            </div>
+            <div class="vc-metric-box">
+              <span class="vc-metric-label">あなたの訪問</span>
+              <span class="vc-metric-val" id="footer-visitor-personal">1 回目</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Rekishi &amp; Hassho Atlas. Published on GitHub Pages.</span>
+        <div class="footer-links">
+          <a href="#map-section">地図トップ</a>
+          <a href="#courses-section">街歩きコース</a>
+          <a href="#timeline-section">時代年表</a>
+          <a href="#stampbook-section">探訪スタンプ帳</a>
+          <a href="https://hisator-notebook.com/" target="_blank" rel="sponsored noopener noreferrer">HisatorNotebook (PR)</a>
+          <a href="https://github.com/PG-Darksan/japan-history-map" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <script src="./js/data-spots.js"></script>
+  <script src="./js/nearby-wiki.js"></script>
+  <script src="./js/visitor-counter.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
