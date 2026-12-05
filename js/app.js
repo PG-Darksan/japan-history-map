@@ -28,7 +28,7 @@
     selectedSpotId: null,
     activeCourseId: null,
     timelineEra: "bakumatsu",
-    tileMode: "gsi-pale",  // gsi-pale | osm | gsi-photo
+    tileMode: "osm",       // osm | gsi-pale | gsi-std | gsi-photo
     stamps: new Set()
   };
 
@@ -161,8 +161,18 @@
      Leaflet Map & Basemap Layers
      ------------------------------------------------------------------------ */
   const TILE_CONFIGS = {
+    osm: {
+      label: "標準地図",
+      darkable: true,
+      url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      options: {
+        maxZoom: 19,
+        minZoom: 4,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+      }
+    },
     "gsi-pale": {
-      label: "淡色地図",
+      label: "地理院 淡色",
       darkable: true,
       url: "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",
       options: {
@@ -172,7 +182,7 @@
       }
     },
     "gsi-std": {
-      label: "標準地図",
+      label: "地理院 標準",
       darkable: true,
       url: "https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png",
       options: {
@@ -181,24 +191,13 @@
         attribution: '&copy; <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>'
       }
     },
-    carto: {
-      label: "CARTO地図",
-      darkable: true,
-      url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-      options: {
-        maxZoom: 19,
-        minZoom: 4,
-        subdomains: "abcd",
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
-      }
-    },
     "gsi-photo": {
       label: "航空写真",
       darkable: false,
       url: "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",
       options: {
         maxZoom: 18,
-        minZoom: 5,
+        minZoom: 2,
         attribution: '&copy; <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>'
       }
     }
@@ -212,25 +211,15 @@
     const mapEl = document.getElementById("history-map");
     if (mapEl) mapEl.classList.toggle("map-tiles-darkable", !!cfg.darkable);
 
-    let tileErrors = 0;
-    const layer = L.tileLayer(cfg.url, cfg.options);
-    if (mode === "gsi-pale") {
-      layer.on("tileerror", () => {
-        tileErrors += 1;
-        if (tileErrors === 8 && state.tileMode === "gsi-pale") {
-          setTileLayer("carto");
-        }
-      });
-    }
-    tileLayer = layer.addTo(map);
+    tileLayer = L.tileLayer(cfg.url, cfg.options).addTo(map);
 
     const btn = document.getElementById("map-tile-toggle-btn");
     if (btn) {
       const nextMap = {
-        "gsi-pale": "標準地図へ",
+        osm: "淡色地図へ",
+        "gsi-pale": "地理院標準へ",
         "gsi-std": "航空写真へ",
-        "gsi-photo": "CARTOへ",
-        carto: "淡色地図へ"
+        "gsi-photo": "標準地図へ"
       };
       btn.querySelector("span").textContent = `${cfg.label}（${nextMap[mode]}）`;
     }
@@ -264,7 +253,7 @@
     });
 
     L.control.zoom({ position: "bottomright" }).addTo(map);
-    setTileLayer("gsi-pale");
+    setTileLayer("osm");
 
     clusterGroup = L.markerClusterGroup({
       showCoverageOnHover: false,
@@ -1287,7 +1276,7 @@
     const tileBtn = document.getElementById("map-tile-toggle-btn");
     if (tileBtn) {
       tileBtn.addEventListener("click", () => {
-        const order = ["gsi-pale", "gsi-std", "gsi-photo", "carto"];
+        const order = ["osm", "gsi-pale", "gsi-std", "gsi-photo"];
         const next = order[(order.indexOf(state.tileMode) + 1) % order.length];
         setTileLayer(next);
       });
