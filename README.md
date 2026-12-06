@@ -2,7 +2,7 @@
 
 現在地（GPS）や駅名・地名、地図クリックから、近場にある **「物事の発祥の地」**（鉄道・ビール・アイスクリーム・ガス灯・ラーメン・カラオケ・回転寿司など）や **「生麦事件」「桜田門外の変」「本能寺の変」「池田屋事件」** といった **歴史的事件・史跡の現場** を距離順で探索できる無料 Web アプリです。
 
-- **公開URL（GitHub Pages）**: https://pg-darksan.github.io/japan-history-map/
+- **公開URL（GitHub Pages）**: https://japan-history-map.hisator-notebook.com/
 
 ## 主な機能
 
