@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://japan-history-map.hisator-notebook.com/sitemap.xml
