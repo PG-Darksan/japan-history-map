@@ -270,7 +270,7 @@
       setPinMode(false);
       const { lat, lng } = ev.latlng;
       setReferencePoint(lat, lng, `指定地点 (${lat.toFixed(3)}, ${lng.toFixed(3)})`, false, 15);
-      showToast("指定地点を中心に近い順へ並び替えました");
+      showToast("指定地点から近い順に表示");
     });
   }
 
@@ -355,7 +355,7 @@
       updateReferenceOverlay();
       updateNearbyBarUI();
       renderAll();
-      showToast(`指定範囲内に定番スポットが少ないため全国距離順で表示しました。「Wikipedia周辺史跡を検索」もお試しください。`);
+      showToast(`範囲内の定番スポットが少ないため全国を距離順で表示（Wikipedia 周辺検索でも探せる）`);
     }
 
     const zoom = state.radiusKm ? (state.radiusKm <= 2 ? 14 : state.radiusKm <= 5 ? 13 : state.radiusKm <= 15 ? 11 : 9) : 11;
@@ -439,27 +439,27 @@
       btn.classList.toggle("is-active", state.pinMode);
     });
     if (state.pinMode) {
-      showToast("地図上の好きな場所をクリックすると、その近場から探せます");
+      showToast("地図をクリックすると、その地点の近くから探せる");
     }
   }
 
   function locateMe() {
     if (!navigator.geolocation) {
-      showToast("お使いのブラウザは現在地取得に対応していません。地名検索をご利用ください。");
+      showToast("このブラウザは現在地の取得に非対応。地名検索を利用");
       return;
     }
-    showToast("現在地を取得しています…");
+    showToast("現在地を取得中…");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const { latitude, longitude } = pos.coords;
         setReferencePoint(latitude, longitude, "現在地（GPS）", true, 15);
-        showToast("現在地を取得しました！近い順に歴史スポットを表示しています");
+        showToast("現在地から近い順に表示");
       },
       (err) => {
         if (err && err.code === 1) {
-          showToast("位置情報の許可がオフです。上の地名・駅名検索や地図クリックをご利用ください。");
+          showToast("位置情報の許可がオフ。地名・駅名検索か地図クリックで探す");
         } else {
-          showToast("現在地を取得できませんでした。地名検索やエリアボタンをご利用ください。");
+          showToast("現在地を取得できなかった。地名検索かエリアボタンで探す");
         }
       },
       { enableHighAccuracy: false, timeout: 9000, maximumAge: 120000 }
@@ -505,12 +505,12 @@
       renderAll();
 
       if (discovered.length > 0) {
-        showToast(`周辺から Wikipedia 史跡・発祥スポットを ${discovered.length} 件追加しました！`);
+        showToast(`周辺の Wikipedia 史跡・発祥スポットを ${discovered.length} 件追加`);
       } else {
-        showToast("この周辺では新規の Wikipedia 史跡記事が見つかりませんでした（定番スポットは表示中）。");
+        showToast("この周辺に新しい Wikipedia 史跡記事は無い（定番スポットは表示中）");
       }
     } catch (_) {
-      showToast("Wikipedia 周辺検索に接続できませんでした。ネットワーク状況をご確認ください。");
+      showToast("Wikipedia 周辺検索に接続できなかった。ネットワークを確認");
     } finally {
       if (btn) {
         btn.classList.remove("is-loading");
@@ -590,7 +590,7 @@
     if (items.length === 0) {
       listEl.innerHTML = `
         <div class="empty-state">
-          <p>条件に一致するスポットが見つかりませんでした。</p>
+          <p>条件に合うスポットが無い</p>
           <button type="button" class="btn btn-sm" id="empty-reset-btn">絞り込み条件をリセット</button>
           <button type="button" class="btn btn-sm btn-tokiwa" id="empty-wiki-btn">周辺のWikipedia史跡を検索する</button>
         </div>
@@ -802,7 +802,7 @@
         </div>
 
         <div class="detail-block">
-          <h3>現地チェックポイント・見どころ</h3>
+          <h3>現地の見どころ</h3>
           <div class="detail-checkpoint">${escapeHtml(spot.checkpoint)}</div>
         </div>
 
@@ -816,7 +816,7 @@
         ` : ""}
 
         <div class="detail-block">
-          <h3>この現場から近い他のスポット</h3>
+          <h3>近くの他のスポット</h3>
           <div class="detail-nearby-list">
             ${nearbyOthers.map(({ s, km }) => `
               <button type="button" class="detail-nearby-item" data-jump-spot="${escapeHtml(s.id)}">
@@ -864,11 +864,11 @@
         const url = `${window.location.origin}${window.location.pathname}#spot=${encodeURIComponent(spot.id)}`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(url).then(
-            () => showToast("スポットの共有URLをコピーしました"),
+            () => showToast("共有URLをコピーした"),
             () => showToast(url)
           );
         } else {
-          showToast("URLバーのアドレスをコピーして共有できます");
+          showToast("アドレスバーのURLをコピーして共有");
         }
       });
     }
@@ -888,7 +888,7 @@
         if (input) input.value = tag;
         if (clear) clear.hidden = false;
         renderAll();
-        showToast(`「${tag}」で絞り込みました`);
+        showToast(`「${tag}」で絞り込み`);
       });
     });
   }
@@ -902,10 +902,10 @@
 
     if (state.stamps.has(spotId)) {
       state.stamps.delete(spotId);
-      showToast(`「${spot.name}」のスタンプを取り消しました`);
+      showToast(`「${spot.name}」のスタンプを取り消した`);
     } else {
       state.stamps.add(spotId);
-      showToast(`「${spot.name}」に訪問スタンプを押印しました！`);
+      showToast(`「${spot.name}」に訪問スタンプを押した`);
     }
     saveStamps();
     renderStampbook();
@@ -959,7 +959,7 @@
     if (stampedSpots.length === 0) {
       listEl.innerHTML = `
         <div class="stamp-empty-card">
-          まだ訪問スタンプが押されていません。地図上の歴史事件・発祥の地をクリックして「訪問スタンプを押す」で記録を始めましょう。
+          訪問スタンプはまだ無い。スポットの詳細で「訪問スタンプを押す」を押すと記録される
         </div>
       `;
       return;
@@ -1077,7 +1077,7 @@
     setMobileView("map");
     map.fitBounds(L.latLngBounds(latlngs).pad(0.22), { maxZoom: 14 });
     selectSpot(stops[0].id, { fly: false });
-    showToast(`「${course.title}」を地図に表示しました`);
+    showToast(`「${course.title}」を地図に表示`);
   }
 
   function clearCourse() {
@@ -1173,7 +1173,7 @@
         if (!area || !map) return;
         if (area.setRef) {
           setReferencePoint(area.lat, area.lng, area.label, false, 15);
-          showToast(`${area.label}の近場スポットを近い順で表示中`);
+          showToast(`${area.label}のスポットを近い順に表示中`);
         } else {
           clearReferencePoint();
           map.flyTo([area.lat, area.lng], area.zoom, { duration: 0.75 });
@@ -1232,10 +1232,10 @@
         e.preventDefault();
         const q = placeInput.value.trim();
         if (!q) return;
-        showToast(`「${q}」の位置を検索しています…`);
+        showToast(`「${q}」の位置を検索中…`);
         const hit = await WIKI.searchPlaceJapan(q);
         if (!hit) {
-          showToast(`「${q}」の位置が見つかりませんでした。市区町村名や駅名でお試しください。`);
+          showToast(`「${q}」の位置が見つからない。市区町村名か駅名で検索`);
           return;
         }
         setReferencePoint(hit.lat, hit.lng, hit.label, false, 15);
@@ -1383,7 +1383,7 @@
     if (resetStampsBtn) {
       resetStampsBtn.addEventListener("click", () => {
         if (state.stamps.size === 0) return;
-        if (!window.confirm("記録されている訪問スタンプをすべてリセットしますか？")) return;
+        if (!window.confirm("訪問スタンプをすべてリセットしますか？")) return;
         state.stamps.clear();
         saveStamps();
         renderStampbook();
@@ -1392,7 +1392,7 @@
           const s = getSpotById(state.selectedSpotId);
           if (s) renderDetailSheet(s);
         }
-        showToast("訪問スタンプをリセットしました");
+        showToast("訪問スタンプをリセットした");
       });
     }
 

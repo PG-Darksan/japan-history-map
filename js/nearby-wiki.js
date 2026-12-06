@@ -206,7 +206,7 @@
         lng: Number(h.lon),
         featured: isEvent || isOrigin ? 65 : 50,
         summary: extract || `${title}（Wikipedia 周辺ジオサーチにより発見された歴史・史跡スポット）`,
-        story: extract || `${title} に関する詳細な解説は Wikipedia の本文ページをご覧ください。`,
+        story: extract || `${title} の解説は Wikipedia の本文を参照`,
         checkpoint: "Wikipedia の位置情報（GeoSearch）からリアルタイムに発見された近場スポット。現地の案内板や石碑とあわせて確認",
         tags: [
           "Wikipedia発見",
